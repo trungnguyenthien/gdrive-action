@@ -1,0 +1,15 @@
+# Ignore everything by default
+*
+
+# Keep directories so git can traverse them
+!*/
+
+# Allow specific script and doc files
+!gdrive-auth.rb
+!gdrive-down.rb
+!gdrive-list.rb
+!gdrive-up.rb
+!gdrive.md
+
+# Allow .gitignore itself
+!.gitignore
