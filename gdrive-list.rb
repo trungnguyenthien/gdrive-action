@@ -32,6 +32,7 @@ module C
   GREEN  = "\e[32m"
   CYAN   = "\e[36m"
   YELLOW = "\e[33m"
+  RED    = "\e[31m"
   BLUE   = "\e[34m"
   GRAY   = "\e[90m"
   def self.green(s);  "#{GREEN}#{s}#{RESET}";  end
