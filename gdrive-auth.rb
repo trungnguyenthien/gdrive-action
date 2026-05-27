@@ -36,11 +36,16 @@ module GDriveAuth
       data = JSON.parse(out.strip) rescue nil
       return data["access_token"] if data&.dig("access_token")
     end
-    # Fallback: đọc trực tiếp từ file config
-    content = File.read(RCLONE_CONF)
-    m = content.match(/token\s*=\s*(\{[^\n]+\})/)
-    return nil unless m
-    JSON.parse(m[1])["access_token"]
+    # Fallback: đọc trực tiếp bằng rclone config show để nhắm chính xác remote
+    show_out, _, show_st = Open3.capture3("rclone", "config", "show", @remote.chomp(":"), "--config", RCLONE_CONF)
+    if show_st.success?
+      m = show_out.match(/token\s*=\s*(\{[^\n]+\})/)
+      if m
+        data = JSON.parse(m[1]) rescue nil
+        return data["access_token"] if data&.dig("access_token")
+      end
+    end
+    nil
   rescue
     nil
   end

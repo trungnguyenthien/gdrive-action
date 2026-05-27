@@ -85,26 +85,40 @@ class GDriveLister
   def api_get(path, raw_url: false)
     abort C.red("❌ No OAuth token") unless @token
     url = raw_url ? path : "https://www.googleapis.com/drive/v3/#{path}"
-    out, _, st = Open3.capture3(
-      "curl", "-s",
-      "-H", "Authorization: Bearer #{@token}",
-      url
-    )
-    return nil unless st.success?
-    data = JSON.parse(out)
-    return nil if data["error"]
-    data
-  rescue
+    
+    3.times do |attempt|
+      begin
+        out, _, st = Open3.capture3(
+          "curl", "-s",
+          "-H", "Authorization: Bearer #{@token}",
+          url
+        )
+        if st.success?
+          data = JSON.parse(out)
+          if data["error"]
+            if attempt < 2
+              sleep 1.5
+              next
+            end
+            return nil
+          end
+          return data
+        end
+      rescue
+        sleep 1.5 if attempt < 2
+      end
+    end
     nil
   end
 
   # ── Format helpers ─────────────────────────────────────────────────────────
 
   def format_size(bytes)
-    return "—" if bytes.nil? || bytes == 0
+    bytes_i = bytes.to_i
+    return "—" if bytes_i <= 0
     units = %w[B KB MB GB TB]
-    exp = [(Math.log(bytes.to_i) / Math.log(1024)).to_i, units.length - 1].min
-    "%.2f %s" % [bytes.to_f / (1024 ** exp), units[exp]]
+    exp = [(Math.log(bytes_i) / Math.log(1024)).to_i, units.length - 1].min
+    "%.2f %s" % [bytes_i.to_f / (1024 ** exp), units[exp]]
   end
 
   def is_folder?(mime)
@@ -120,12 +134,12 @@ class GDriveLister
 
     # Get folder name
     print C.gray("📂 Fetching folder info... ")
-    meta = folder_metadata(folder_id)
+    meta = meta = folder_metadata(folder_id)
     abort C.red("\n❌ Could not access folder: #{folder_id}") unless meta
     folder_name = meta["name"]
     puts C.bold(C.cyan(folder_name))
 
-    # Fetch all files (handle pagination)
+    # Fetch all files (direct children only)
     print C.gray("📋 Listing files... ")
     all_files = []
     page_token = nil
@@ -195,7 +209,7 @@ class GDriveLister
     lines << ""
 
     unless folders.empty?
-      lines << "## 📂 Folders (#{folders.length})"
+      lines << "## 📂 Thư mục con (#{folders.length})"
       lines << ""
       lines << "| # | Tên thư mục | Link |"
       lines << "|---|-------------|------|"

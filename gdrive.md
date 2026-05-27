@@ -13,7 +13,7 @@ Bộ script Ruby để tương tác với Google Drive qua rclone.
 
 ---
 
-## gdrive-list.rb — List files trong thư mục
+## gdrive-list.rb — List files & folders trong thư mục
 
 ```bash
 ./gdrive-list.rb <folder_url_or_id>
@@ -26,8 +26,8 @@ Bộ script Ruby để tương tác với Google Drive qua rclone.
 ```
 
 **Output:**
-- In danh sách file (tên, size, link) ra terminal
-- Tạo file `<tên_thư_mục>.md` với bảng markdown
+- In danh sách file & thư mục con trực tiếp (tên, size, link) ra terminal
+- Tạo file `<tên_thư_mục>.md` với bảng markdown cực kỳ trực quan
 
 ---
 
